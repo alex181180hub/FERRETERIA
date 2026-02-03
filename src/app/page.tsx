@@ -82,7 +82,7 @@ export default async function Dashboard() {
     <div className={styles.container}>
       <header className={styles.header}>
         <h1>Dashboard</h1>
-        <p className={styles.subtitle}>Resumen general de la ferretería</p>
+        <p className={styles.subtitle}>Resumen general de FerreTech</p>
       </header>
 
       <div className={styles.grid}>

@@ -41,7 +41,7 @@ export default function Sidebar() {
     return (
         <aside className={styles.sidebar}>
             <div className={styles.logo}>
-                <h2>Ferretería<span>Pro</span></h2>
+                <h2>Ferre<span>Tech</span></h2>
             </div>
 
             <div style={{ padding: '0 1.5rem', marginBottom: '1rem' }}>

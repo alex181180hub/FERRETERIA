@@ -1,0 +1,115 @@
+.container {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.searchBox {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+}
+
+.searchIcon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--secondary);
+}
+
+.searchInput {
+    padding-left: 2.5rem;
+}
+
+.code {
+    font-family: monospace;
+    color: var(--secondary);
+}
+
+.name {
+    font-weight: 500;
+    color: var(--primary);
+}
+
+.price {
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.cost {
+    color: var(--secondary);
+    font-size: 0.9em;
+}
+
+.badge {
+    background: #f1f5f9;
+    color: var(--secondary);
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    display: inline-block;
+}
+
+.lowStock {
+    color: var(--danger);
+    font-weight: 700;
+}
+
+.statusBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.statusSuccess {
+    background: #ecfdf5;
+    color: #10b981;
+}
+
+.statusDanger {
+    background: #fef2f2;
+    color: #ef4444;
+}
+
+.actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.actionBtn {
+    padding: 6px;
+    border-radius: 4px;
+    color: var(--secondary);
+    transition: all 0.2s;
+}
+
+.actionBtn:hover {
+    background: #f1f5f9;
+    color: var(--primary);
+}
+
+.deleteBtn:hover {
+    background: #fef2f2;
+    color: var(--danger);
+}
+
+.empty {
+    padding: 3rem;
+    text-align: center;
+    color: var(--secondary);
+}

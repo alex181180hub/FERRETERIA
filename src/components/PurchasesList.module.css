@@ -1,0 +1,295 @@
+.container {
+    padding: 1rem;
+}
+
+.controls {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    gap: 1rem;
+}
+
+.searchBox {
+    display: flex;
+    align-items: center;
+    background: white;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    flex: 1;
+    max-width: 400px;
+}
+
+.searchBox input {
+    border: none;
+    outline: none;
+    margin-left: 0.5rem;
+    width: 100%;
+}
+
+.addButton {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    padding: 0.8rem 1.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.list {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.table th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #475569;
+}
+
+.money {
+    font-family: monospace;
+    font-weight: 600;
+}
+
+.badge {
+    background: #dcfce7;
+    color: #166534;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.btnDelete {
+    background: #fee2e2;
+    color: #dc2626;
+    border: none;
+    padding: 0.4rem;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btnDelete:hover {
+    background: #fecaca;
+}
+
+/* Modal */
+.modalOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal {
+    background: white;
+    border-radius: 16px;
+    width: 900px;
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.modalHeader {
+    padding: 1.5rem;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modalBody {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
+
+.leftPanel {
+    flex: 1;
+    border-right: 1px solid #e2e8f0;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    background: #f8fafc;
+}
+
+.rightPanel {
+    flex: 1;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.pSearch {
+    padding: 0.8rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    width: 100%;
+}
+
+.productList {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.productItem {
+    background: white;
+    padding: 0.8rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.productItem:hover {
+    border-color: #3b82f6;
+    background: #eff6ff;
+}
+
+.smallCost {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.select {
+    width: 100%;
+    padding: 0.8rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+}
+
+.cartList {
+    flex: 1;
+    overflow-y: auto;
+    margin-top: 1rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.5rem;
+}
+
+.cartItem {
+    padding: 0.8rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.cartItemHeader {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.removeBtn {
+    color: #ef4444;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.cartItemControls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.controlGroup {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.controlGroup label {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.controlGroup input {
+    width: 60px;
+    padding: 0.3rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+}
+
+.itemTotal {
+    margin-left: auto;
+    font-weight: 600;
+}
+
+.totalSection {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.totalSection h3 {
+    text-align: right;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.btnSave {
+    width: 100%;
+    background: #16a34a;
+    color: white;
+    border: none;
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btnSave:hover {
+    background: #15803d;
+}
+
+.emptyCart {
+    text-align: center;
+    color: #94a3b8;
+    margin-top: 2rem;
+}
+
+.formGroup {
+    margin-bottom: 1rem;
+}
+
+.formGroup label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 500;
+}

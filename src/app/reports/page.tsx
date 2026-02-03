@@ -1,76 +1,74 @@
 import { prisma } from '@/lib/prisma'
 import ReportsCharts from '@/components/ReportsCharts'
+import ReportsFilter from '@/components/ReportsFilter'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
+import { TrendingUp, TrendingDown, DollarSign, Calendar } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 
-export default async function ReportsPage() {
-    // Aggregate sales by date (simplified/naive approach for demo)
-    // In a real SQL query this would be a GROUP BY date(createdAt)
-    // Aggregate sales by date
-    // Aggregate sales and purchases by date
-    // We fetch all of them. In a real app we might filter by date range.
+type ReportsPageProps = {
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}
+
+function formatCurrency(amount: number) {
+    return new Intl.NumberFormat('es-BO', { style: 'currency', currency: 'BOB' }).format(amount)
+}
+
+export default async function ReportsPage({ searchParams }: ReportsPageProps) {
+    const params = await searchParams
+    const now = new Date()
+    // Defaults matching the client component
+    const defaultStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0]
+    const defaultEnd = now.toISOString().split('T')[0]
+
+    const startDate = (params.startDate as string) || defaultStart
+    const endDate = (params.endDate as string) || defaultEnd
+
+    // Create date objects for Prisma query
+    const start = new Date(`${startDate}T00:00:00.000Z`)
+    const end = new Date(`${endDate}T23:59:59.999Z`)
+
+    const dateFilter = {
+        createdAt: {
+            gte: start,
+            lte: end
+        }
+    }
+
     const [sales, purchases] = await Promise.all([
         prisma.sale.findMany({
+            where: dateFilter,
             orderBy: { createdAt: 'asc' },
         }),
         prisma.purchase.findMany({
+            where: dateFilter,
             orderBy: { createdAt: 'asc' },
         })
     ])
 
-    if (sales.length === 0 && purchases.length === 0) {
-        return (
-            <div>
-                <h1 className="text-2xl font-bold mb-4" style={{ marginBottom: '1.5rem', fontSize: '1.8rem' }}>Reportes y Métricas</h1>
-                <div className="card" style={{ padding: '2rem', textAlign: 'center' }}>
-                    <p>No hay datos de transacciones (ventas o compras) registrados.</p>
-                </div>
-            </div>
-        )
-    }
+    // Calculate totals
+    const totalSales = sales.reduce((sum, s) => sum + s.total, 0)
+    const totalPurchases = purchases.reduce((sum, p) => sum + p.total, 0)
+    const netBalance = totalSales - totalPurchases
 
-    // Group by date manually
-    const financialMap = new Map<string, { sales: number, purchases: number }>()
-
-    // Helper to add data
-    const addData = (date: Date, amount: number, type: 'sales' | 'purchases') => {
-        const dateStr = format(date, 'dd MMM', { locale: es })
-        const current = financialMap.get(dateStr) || { sales: 0, purchases: 0 }
-        if (type === 'sales') {
-            current.sales += amount
-        } else {
-            current.purchases += amount
-        }
-        financialMap.set(dateStr, current)
-    }
-
-    sales.forEach(s => addData(s.createdAt, s.total, 'sales'))
-    purchases.forEach(p => addData(p.createdAt, p.total, 'purchases'))
-
-    // Convert map to array and sort by date might be tricky with "dd MMM" format if months are different years,
-    // but for this demo assuming relatively recent data or consistent year. 
-    // Ideally we'd sort by the actual timestamp but the Map key is string.
-    // For proper sorting we should probably use ISO string as key then format later, but let's trust the insertion order or Map iteration?
-    // Map insertion order is preserved. If we process sorted arrays (sales/purchases), the keys *might* be roughly in order if we interleave, BUT they are separate arrays.
-    // A better approach is to collect all dates, sort them, then build the array.
-
-    // Quick fix: Since we rely on just display, standard iteration might be "okay" if keys were inserted in order. 
-    // But since we iterate sales then purchases, purchases might be added later even if earlier date.
-    // Let's sort the result array by parsing the date or just allow rough sorting. 
-    // Actually, let's just sort the final array based on a known year (current year) for the "dd MMM".
-    // Or simpler: iterate sales and purchases, add to a map where key is YYYY-MM-DD for sorting, then format display.
-
+    // Group by date
     const sortedMap = new Map<string, { sales: number, purchases: number }>()
+
+    const loopDate = new Date(start)
+    while (loopDate <= end) {
+        const dateStr = format(loopDate, 'dd MMM', { locale: es })
+        sortedMap.set(dateStr, { sales: 0, purchases: 0 })
+        loopDate.setDate(loopDate.getDate() + 1)
+    }
+
     const allItems = [
         ...sales.map(s => ({ date: s.createdAt, amount: s.total, type: 'sales' as const })),
         ...purchases.map(p => ({ date: p.createdAt, amount: p.total, type: 'purchases' as const }))
-    ].sort((a, b) => a.date.getTime() - b.date.getTime())
+    ]
 
     allItems.forEach(item => {
         const dateStr = format(item.date, 'dd MMM', { locale: es })
-        // Note: grouped by displayed string (day/month).
         const current = sortedMap.get(dateStr) || { sales: 0, purchases: 0 }
         if (item.type === 'sales') current.sales += item.amount
         else current.purchases += item.amount
@@ -83,10 +81,13 @@ export default async function ReportsPage() {
         purchases: data.purchases
     }))
 
-    // Top products
+    // Top products (also filtered by date)
     const topProductsRaw = await prisma.saleItem.groupBy({
         by: ['productId'],
         _sum: { quantity: true },
+        where: {
+            sale: dateFilter
+        },
         orderBy: { _sum: { quantity: 'desc' } },
         take: 5
     })
@@ -105,8 +106,91 @@ export default async function ReportsPage() {
 
     return (
         <div>
-            <h1 className="text-2xl font-bold mb-4" style={{ marginBottom: '1.5rem', fontSize: '1.8rem' }}>Reportes y Métricas</h1>
-            <ReportsCharts financialData={financialData} topProducts={topProducts} />
+            <h1 className="text-2xl font-bold mb-6 text-gray-800">Reportes y Métricas</h1>
+
+            <ReportsFilter />
+
+            {/* Summary Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100 flex items-center justify-between">
+                    <div>
+                        <p className="text-sm font-medium text-gray-500 mb-1">Ventas Totales</p>
+                        <h3 className="text-2xl font-bold text-gray-800">{formatCurrency(totalSales)}</h3>
+                    </div>
+                    <div className="p-3 bg-blue-50 rounded-full text-blue-600">
+                        <TrendingUp size={24} />
+                    </div>
+                </div>
+
+                <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100 flex items-center justify-between">
+                    <div>
+                        <p className="text-sm font-medium text-gray-500 mb-1">Compras Totales</p>
+                        <h3 className="text-2xl font-bold text-gray-800">{formatCurrency(totalPurchases)}</h3>
+                    </div>
+                    <div className="p-3 bg-red-50 rounded-full text-red-600">
+                        <DollarSign size={24} />
+                    </div>
+                </div>
+
+                <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100 flex items-center justify-between">
+                    <div>
+                        <p className="text-sm font-medium text-gray-500 mb-1">Balance Neto</p>
+                        <h3 className={`text-2xl font-bold ${netBalance >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                            {formatCurrency(netBalance)}
+                        </h3>
+                    </div>
+                    <div className={`p-3 rounded-full ${netBalance >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
+                        {netBalance >= 0 ? <TrendingUp size={24} /> : <TrendingDown size={24} />}
+                    </div>
+                </div>
+            </div>
+
+            {sales.length === 0 && purchases.length === 0 ? (
+                <div className="card text-center p-8 bg-white rounded-lg border border-dashed border-gray-300">
+                    <div className="inline-flex justify-center items-center w-12 h-12 bg-gray-50 rounded-full mb-4 text-gray-400">
+                        <Calendar size={24} />
+                    </div>
+                    <p className="text-gray-500 text-lg">No hay datos de transacciones en el rango seleccionado.</p>
+                </div>
+            ) : (
+                <>
+                    <ReportsCharts financialData={financialData} topProducts={topProducts} />
+
+                    {/* Detailed Table */}
+                    <div className="mt-8 bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
+                        <div className="px-6 py-4 border-b border-gray-100">
+                            <h3 className="font-semibold text-gray-800">Detalle Diario</h3>
+                        </div>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-sm text-left">
+                                <thead className="text-xs text-gray-700 uppercase bg-gray-50">
+                                    <tr>
+                                        <th className="px-6 py-3">Fecha</th>
+                                        <th className="px-6 py-3 text-right">Ventas</th>
+                                        <th className="px-6 py-3 text-right">Compras</th>
+                                        <th className="px-6 py-3 text-right">Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {financialData.map((row, index) => {
+                                        const dailyBalance = row.sales - row.purchases
+                                        return (
+                                            <tr key={index} className="bg-white border-b hover:bg-gray-50">
+                                                <td className="px-6 py-4 font-medium text-gray-900">{row.date}</td>
+                                                <td className="px-6 py-4 text-right text-blue-600">{formatCurrency(row.sales)}</td>
+                                                <td className="px-6 py-4 text-right text-red-600">{formatCurrency(row.purchases)}</td>
+                                                <td className={`px-6 py-4 text-right font-semibold ${dailyBalance >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                                                    {formatCurrency(dailyBalance)}
+                                                </td>
+                                            </tr>
+                                        )
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </>
+            )}
         </div>
     )
 }

@@ -39,11 +39,22 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
     const [sales, purchases] = await Promise.all([
         prisma.sale.findMany({
             where: dateFilter,
-            orderBy: { createdAt: 'asc' },
+            orderBy: { createdAt: 'desc' },
+            include: {
+                seller: true,
+                items: {
+                    include: {
+                        product: true
+                    }
+                }
+            }
         }),
         prisma.purchase.findMany({
             where: dateFilter,
-            orderBy: { createdAt: 'asc' },
+            orderBy: { createdAt: 'desc' },
+            include: {
+                supplier: true
+            }
         })
     ])
 
@@ -185,6 +196,46 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
                                             </tr>
                                         )
                                     })}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div className="mt-8 bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
+                        <div className="px-6 py-4 border-b border-gray-100">
+                            <h3 className="font-semibold text-gray-800">Historial de Ventas</h3>
+                        </div>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-sm text-left">
+                                <thead className="text-xs text-gray-700 uppercase bg-gray-50">
+                                    <tr>
+                                        <th className="px-6 py-3">Fecha y Hora</th>
+                                        <th className="px-6 py-3">Vendedor</th>
+                                        <th className="px-6 py-3">Productos</th>
+                                        <th className="px-6 py-3 text-right">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {sales.map((sale) => (
+                                        <tr key={sale.id} className="bg-white border-b hover:bg-gray-50">
+                                            <td className="px-6 py-4 text-gray-900">
+                                                {format(sale.createdAt, 'dd MMM yyyy, HH:mm', { locale: es })}
+                                            </td>
+                                            <td className="px-6 py-4 text-gray-600">
+                                                {sale.seller?.name || 'Desconocido'}
+                                            </td>
+                                            <td className="px-6 py-4 text-gray-600">
+                                                {sale.items.length} ítems
+                                                <span className="text-gray-400 text-xs ml-2">
+                                                    ({sale.items.map(i => i.product.name).slice(0, 2).join(', ')}
+                                                    {sale.items.length > 2 ? '...' : ''})
+                                                </span>
+                                            </td>
+                                            <td className="px-6 py-4 text-right font-medium text-blue-600">
+                                                {formatCurrency(sale.total)}
+                                            </td>
+                                        </tr>
+                                    ))}
                                 </tbody>
                             </table>
                         </div>

@@ -84,7 +84,15 @@ export default function Sidebar() {
             </nav>
 
             <div className={styles.footer}>
-                <button className={styles.logoutBtn}>
+                <button
+                    className={styles.logoutBtn}
+                    onClick={() => {
+                        localStorage.clear()
+                        sessionStorage.clear()
+                        window.location.href = '/'
+                    }}
+                    type="button"
+                >
                     <LogOut size={18} />
                     <span>Cerrar Sesión</span>
                 </button>
